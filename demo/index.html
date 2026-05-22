@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P2P Comment Section Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .status-bar {
+      background: rgba(255,255,255,0.95);
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .peer-count {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .peer-indicator {
+      width: 10px;
+      height: 10px;
+      background: #4CAF50;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .comments-section {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .comment-form {
+      padding: 25px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .comments-list {
+      padding: 25px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .comment {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border-left: 4px solid #667eea;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .comment:last-child {
+      margin-bottom: 0;
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .comment-author {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .comment-time {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .comment-content {
+      color: #555;
+      line-height: 1.6;
+      word-wrap: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+
+    .info-box {
+      background: #e3f2fd;
+      border-left: 4px solid #2196F3;
+      padding: 15px 20px;
+      margin-top: 20px;
+      border-radius: 6px;
+    }
+
+    .info-box h3 {
+      color: #1976D2;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .info-box ul {
+      color: #555;
+      padding-left: 20px;
+      line-height: 1.8;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚀 P2P Comment Section</h1>
+      <p>A decentralized comment system powered by WebRTC. Comments are stored across peers - no central database required! As long as one peer exists, the data remains available.</p>
+    </div>
+
+    <div class="status-bar">
+      <div class="peer-count">
+        <div class="peer-indicator"></div>
+        <span><strong id="peerCount">1</strong> peer(s) online</span>
+      </div>
+      <div>
+        <span style="color: #666; font-size: 14px;">Room: <strong id="roomId"></strong></span>
+      </div>
+    </div>
+
+    <div class="comments-section">
+      <div class="comment-form">
+        <div class="form-group">
+          <label for="author">Name (optional)</label>
+          <input type="text" id="author" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label for="content">Comment</label>
+          <textarea id="content" placeholder="Share your thoughts..." required></textarea>
+        </div>
+        <button class="submit-btn" onclick="submitComment()">Post Comment</button>
+      </div>
+
+      <div class="comments-list" id="commentsList">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Loading comments...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <h3>💡 How it works:</h3>
+      <ul>
+        <li>Comments are stored in each visitor's browser (localStorage)</li>
+        <li>WebRTC creates direct connections between visitors (peers)</li>
+        <li>Comments sync automatically across all connected peers</li>
+        <li>No central server needed for storage - only for initial peer discovery</li>
+        <li>Open this page in multiple tabs/windows to see P2P syncing in action!</li>
+      </ul>
+    </div>
+  </div>
+
+  <script type="module">
+    import P2PComments from './p2p-comments.js';
+
+    let p2pComments;
+
+    // Initialize the P2P comment system
+    function init() {
+      const roomId = window.location.hostname + window.location.pathname;
+      document.getElementById('roomId').textContent = roomId;
+
+      p2pComments = new P2PComments({
+        roomId: roomId,
+        onCommentsUpdate: renderComments,
+        onPeerCountChange: updatePeerCount
+      });
+
+      // Expose to window for the button handler
+      window.p2pComments = p2pComments;
+      window.submitComment = submitComment;
+    }
+
+    // Render comments to the DOM
+    function renderComments(comments) {
+      const commentsList = document.getElementById('commentsList');
+      
+      if (!comments || comments.length === 0) {
+        commentsList.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+            </svg>
+            <p>No comments yet. Be the first to share your thoughts!</p>
+          </div>
+        `;
+        return;
+      }
+
+      commentsList.innerHTML = comments.map(comment => `
+        <div class="comment">
+          <div class="comment-header">
+            <span class="comment-author">${escapeHtml(comment.author)}</span>
+            <span class="comment-time">${formatTime(comment.timestamp)}</span>
+          </div>
+          <div class="comment-content">${escapeHtml(comment.content)}</div>
+        </div>
+      `).join('');
+    }
+
+    // Update peer count display
+    function updatePeerCount(count) {
+      document.getElementById('peerCount').textContent = count;
+    }
+
+    // Submit a new comment
+    function submitComment() {
+      const authorInput = document.getElementById('author');
+      const contentInput = document.getElementById('content');
+      
+      const author = authorInput.value.trim() || 'Anonymous';
+      const content = contentInput.value.trim();
+
+      if (!content) {
+        alert('Please enter a comment');
+        return;
+      }
+
+      p2pComments.addComment({
+        author: author,
+        content: content
+      });
+
+      contentInput.value = '';
+      authorInput.value = '';
+    }
+
+    // Helper: Escape HTML to prevent XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Helper: Format timestamp
+    function formatTime(timestamp) {
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diff = now - date;
+
+      if (diff < 60000) return 'Just now';
+      if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+      if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+      
+      return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // Start the app
+    init();
+  </script>
+</body>
+</html>
